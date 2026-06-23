@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace Étudiant</title>
+
+    <style>
+
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f6f9;
+            margin:0;
+            padding:0;
+        }
+
+        .header{
+            background:#0d6efd;
+            color:white;
+            padding:20px;
+        }
+
+        .container{
+            width:90%;
+            margin:auto;
+            margin-top:20px;
+        }
+
+        .card{
+            background:white;
+            border-radius:10px;
+            padding:20px;
+            margin-bottom:20px;
+            box-shadow:0 2px 10px rgba(0,0,0,.1);
+        }
+
+        table{
+            width:100%;
+            border-collapse: collapse;
+        }
+
+        table th{
+            background:#0d6efd;
+            color:white;
+            padding:12px;
+        }
+
+        table td{
+            padding:12px;
+            border:1px solid #ddd;
+            text-align:center;
+        }
+
+        .note{
+            font-weight:bold;
+        }
+
+        .success{
+            color:green;
+        }
+
+        .danger{
+            color:red;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="header">
+
+    <h2>
+        Bienvenue
+        <span th:text="${etudiant.nom}"></span>
+        <span th:text="${etudiant.prenom}"></span>
+    </h2>
+
+</div>
+
+<div class="container">
+
+    <!-- Informations étudiant -->
+
+    <div class="card">
+
+        <h3>Informations personnelles</h3>
+
+        <p>
+            <strong>Nom :</strong>
+            <span th:text="${etudiant.nom}"></span>
+        </p>
+
+        <p>
+            <strong>Prénom :</strong>
+            <span th:text="${etudiant.prenom}"></span>
+        </p>
+
+        <p>
+            <strong>Filière :</strong>
+            <span th:text="${etudiant.filiere}"></span>
+        </p>
+
+        <p>
+            <strong>Année :</strong>
+            <span th:text="${etudiant.annee}"></span>
+        </p>
+
+    </div>
+
+    <!-- Notes -->
+
+    <div class="card">
+
+        <h3>Mes Notes</h3>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Module ID</th>
+                <th>TP</th>
+                <th>CC</th>
+                <th>Examen</th>
+                <th>Note Finale</th>
+                <th>Appréciation</th>
+                <th>Session</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="n : ${notes}">
+
+                <td th:text="${n.moduleId}"></td>
+
+                <td th:text="${n.tp}"></td>
+
+                <td th:text="${n.controleContinu}"></td>
+
+                <td th:text="${n.examen}"></td>
+
+                <td class="note"
+                    th:text="${n.note}">
+                </td>
+
+                <td th:text="${n.appreciation}"></td>
+
+                <td th:text="${n.session}"></td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

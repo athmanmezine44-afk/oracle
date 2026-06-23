@@ -1,4 +1,6 @@
 package com.GestionNote.exam;
+import com.GestionNote.exam.Entity.mongo.Note;
+import com.GestionNote.exam.Service.Noteservice;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.GestionNote.exam.Entity.Oracle.*;
 import com.GestionNote.exam.Repository.Oracle.*;
@@ -8,6 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 @SpringBootApplication
@@ -23,7 +26,7 @@ public class ExamApplication implements Serializable {
 			EtudiantRepository etudiantRepository,
 			ModuleRepository moduleRepository,
 			userRepository userRepository,
-			InscreptionRepository inscriptionRepository,PasswordEncoder passwordEncoder) {
+			InscreptionRepository inscriptionRepository, PasswordEncoder passwordEncoder, Noteservice noteservice) {
 
 		return args -> {
 
@@ -97,6 +100,14 @@ public class ExamApplication implements Serializable {
 			System.out.println("mohamed / mohamed123");
 			System.out.println("taoufik / taoufik123");
 			System.out.println("====================================");
+			Note note=new Note();
+			note.setNote(12.01);
+			note.setTp(12.00);
+			note.setEtudiantId(etudiant.getId_etudiant());
+			note.setExamen(12.14);
+			note.setSession("Normale");
+			note.setDateSaisie(new Date());
+			noteservice.ajouterNote(note);
 		};
 	}
 }

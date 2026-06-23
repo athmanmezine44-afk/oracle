@@ -1,54 +1,89 @@
 package com.GestionNote.exam.Controller;
 
+import com.GestionNote.exam.Entity.Oracle.Ensiegnant;
+import com.GestionNote.exam.Entity.Oracle.Etudiant;
 import com.GestionNote.exam.Entity.Oracle.Users;
+import com.GestionNote.exam.Entity.mongo.Note;
+import com.GestionNote.exam.Repository.Oracle.EtudiantRepository;
 import com.GestionNote.exam.Repository.Oracle.userRepository;
+import com.GestionNote.exam.Repository.mongo.Noterepo;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.Optional;
+import java.util.List;
 
 @Controller
 @AllArgsConstructor
 public class LoginController {
 
-    private userRepository userRepository;
-    private PasswordEncoder passwordEncoder;
+    private final userRepository userRepository;
+    private final EtudiantRepository etudiantRepository;  // AJOUTÉ
+    private final Noterepo noterepo;
 
     @GetMapping("/login")
-    public String login(){
+    public String login() {
         return "login";
     }
-    @PostMapping("/login")
-    public String handlLogin(
-            @RequestParam String username,
-            @RequestParam String password,
-            Model model) {
 
-        Optional<Users> optionalUser = userRepository.findByUsername(username);
+    @GetMapping("/home")
+    public String home(Authentication authentication) {
 
-        if (optionalUser.isEmpty()) {
-            model.addAttribute("error", "Nom d'utilisateur ou mot de passe incorrect.");
-            return "login";
+        if (authentication.getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            return "redirect:/admin/home";
         }
 
-        Users user = optionalUser.get();
-
-        if (!passwordEncoder.matches(password, user.getPassword())) {
-            model.addAttribute("error", "Nom d'utilisateur ou mot de passe incorrect.");
-            return "login";
+        if (authentication.getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ENSIEGNANT"))) {
+            return "redirect:/enseignant/home";
         }
 
-        model.addAttribute("userrol", user.getRole());
+        if (authentication.getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ETUDIANT"))) {
+            return "redirect:/etudiant/home";
+        }
 
-        return "home";
+        return "redirect:/login";
     }
 
+    @GetMapping("/admin/home")
+    public String adminHome() {
+        return "admin/home";
+    }
+
+    @GetMapping("/enseignant/home")
+    public String enseignantHome(Authentication authentication, Model model) {
+        String username = authentication.getName();
+        Users user = userRepository.findByUsername(username).orElseThrow();
+        Ensiegnant enseignant = user.getEnsiegnant();
+
+        // Récupérer tous les étudiants (ou filtrer par enseignant si relation existe)
+        List<Etudiant> etudiants = etudiantRepository.findAllEtudiants();
+
+        // Récupérer toutes les notes pour affichage/modification
+        List<Note> notes = noterepo.findAll();
+
+        model.addAttribute("enseignant", enseignant);
+        model.addAttribute("etudiants", etudiants);
+        model.addAttribute("notes", notes);
+        return "enseignant/home";
+    }
+
+    @GetMapping("/etudiant/home")
+    public String etudiantHome(Authentication authentication, Model model) {
+        String username = authentication.getName();
+        Users user = userRepository.findByUsername(username).orElseThrow();
+        Etudiant etudiant = user.getEtudiant();
+        List<Note> notes = noterepo.findByEtudiantId(etudiant.getId_etudiant());
+
+        model.addAttribute("etudiant", etudiant);
+        model.addAttribute("notes", notes);
+        return "etudiant/home";
+    }
 }

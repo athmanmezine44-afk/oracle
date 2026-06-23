@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Enseignant - Gestion des Notes</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #06b6d4;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-item {
+            padding: 0.875rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--card);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card h3 {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* Content Cards */
+        .card {
+            background: var(--card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            background: var(--card);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: var(--bg);
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-normal {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-rattrapage {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .note-input {
+            width: 80px;
+            text-align: center;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 0.375rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+        .toast-warning { background: var(--warning); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="sidebar">
+    <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        ExamManager
+    </div>
+
+    <div class="nav-item active" onclick="showSection('notes')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        Notes & Évaluations
+    </div>
+
+    <div class="nav-item" onclick="showSection('etudiants')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Liste Étudiants
+    </div>
+
+    <div class="nav-item" onclick="showSection('modules')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+        Modules
+    </div>
+
+    <div class="nav-item" onclick="showSection('stats')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        Statistiques
+    </div>
+
+    <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+        <div class="nav-item" onclick="logout()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Déconnexion
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main">
+    <div class="header">
+        <div>
+            <h1>Tableau de bord Enseignant</h1>
+            <p style="color: var(--text-light); margin-top: 0.25rem;">Gestion des notes et évaluations</p>
+        </div>
+        <div class="user-info">
+            <div>
+                <div style="font-weight: 600;">Prof. Dupont</div>
+                <div style="font-size: 0.875rem; color: var(--text-light);">Département Informatique</div>
+            </div>
+            <div class="avatar">PD</div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Notes saisies</h3>
+            <div class="stat-value" id="totalNotes">0</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--success);">
+            <h3>Moyenne générale</h3>
+            <div class="stat-value" id="moyenneGen">0.0</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--warning);">
+            <h3>Étudiants évalués</h3>
+            <div class="stat-value" id="etudiantsEval">0</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--secondary);">
+            <h3>Modules actifs</h3>
+            <div class="stat-value" id="modulesActifs">0</div>
+        </div>
+    </div>
+
+    <!-- Section Notes -->
+    <div id="section-notes">
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="search-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" id="searchEtudiant" placeholder="Rechercher un étudiant..." oninput="filterTable()">
+            </div>
+            <div class="filter-group">
+                <select id="filterModule" onchange="filterTable()">
+                    <option value="">Tous les modules</option>
+                </select>
+                <select id="filterSession" onchange="filterTable()">
+                    <option value="">Toutes sessions</option>
+                    <option value="normale">Session Normale</option>
+                    <option value="rattrapage">Rattrapage</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="openModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Nouvelle Note
+            </button>
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Notes récentes</div>
+                <button class="btn btn-secondary btn-sm" onclick="exportData()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Exporter
+                </button>
+            </div>
+            <div class="table-container">
+                <table id="notesTable">
+                    <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Module</th>
+                        <th>TP</th>
+                        <th>Contrôle</th>
+                        <th>Examen</th>
+                        <th>Note Finale</th>
+                        <th>Session</th>
+                        <th>Appréciation</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                </svg>
+                <h3>Aucune note trouvée</h3>
+                <p>Commencez par ajouter une nouvelle note</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Étudiants (hidden by default) -->
+    <div id="section-etudiants" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Liste des Étudiants</div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Filière</th>
+                        <th>Niveau</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="etudiantsBody">
+                    <!-- Dynamic -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal Ajout/Modification -->
+<div class="modal-overlay" id="noteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Ajouter une Note</h2>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="noteForm" onsubmit="handleSubmit(event)">
+                <input type="hidden" id="noteId">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Étudiant *</label>
+                        <select id="etudiantId" required>
+                            <option value="">Sélectionner...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Module *</label>
+                        <select id="moduleId" required>
+                            <option value="">Sélectionner...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Session *</label>
+                        <select id="session" required>
+                            <option value="normale">Session Normale</option>
+                            <option value="rattrapage">Rattrapage</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date de saisie</label>
+                        <input type="date" id="dateSaisie" required>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--text-light);">Décomposition des notes</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>TP (0-20)</label>
+                            <input type="number" id="tp" min="0" max="20" step="0.25" placeholder="0.00">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Contrôle Continu (0-20)</label>
+                            <input type="number" id="controleContinu" min="0" max="20" step="0.25" placeholder="0.00">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Examen (0-20)</label>
+                            <input type="number" id="examen" min="0" max="20" step="0.25" placeholder="0.00">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Note Finale (auto-calculée)</label>
+                            <input type="number" id="note" min="0" max="20" step="0.01" readonly style="background: var(--bg);">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.25rem;">
+                    <label>Appréciation</label>
+                    <input type="text" id="appreciation" placeholder="Ex: Très bon travail, Peut mieux faire...">
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+            <button class="btn btn-danger" id="deleteBtn" style="display: none;" onclick="deleteNote()">Supprimer</button>
+            <button class="btn btn-primary" onclick="handleSubmit(event)" id="submitBtn">
+                <span id="btnText">Enregistrer</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // Configuration API
+    const API_BASE_URL = 'http://localhost:8080/api'; // Adaptez selon votre config Spring Boot
+
+    // State
+    let notes = [];
+    let etudiants = [];
+    let modules = [];
+    let editingId = null;
+
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('dateSaisie').valueAsDate = new Date();
+        loadInitialData();
+        setupAutoCalc();
+    });
+
+    // Auto-calcul note finale
+    function setupAutoCalc() {
+        const inputs = ['tp', 'controleContinu', 'examen'];
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', calculateFinal);
+        });
+    }
+
+    function calculateFinal() {
+        const tp = parseFloat(document.getElementById('tp').value) || 0;
+        const cc = parseFloat(document.getElementById('controleContinu').value) || 0;
+        const exam = parseFloat(document.getElementById('examen').value) || 0;
+
+        // Coefficients : TP 20%, CC 30%, Examen 50%
+        const finale = (tp * 0.2 + cc * 0.3 + exam * 0.5).toFixed(2);
+        document.getElementById('note').value = finale;
+    }
+
+    // Chargement des données
+    async function loadInitialData() {
+        try {
+            // Simuler le chargement (remplacez par vos vrais appels API)
+            // const notesRes = await fetch(`${API_BASE_URL}/notes`);
+            // notes = await notesRes.json();
+
+            // Données de démo pour test
+            notes = [
+                {
+                    id: "1", etudiantId: 101, moduleId: 1,
+                    tp: 14.5, controleContinu: 13.0, examen: 15.0,
+                    note: 14.35, appreciation: "Bon travail", session: "normale",
+                    dateSaisie: new Date().toISOString()
+                }
+            ];
+
+            etudiants = [
+                {id: 101, nom: "Alami", prenom: "Said", filiere: "Informatique", niveau: "L3"},
+                {id: 102, nom: "Bennani", prenom: "Laila", filiere: "Informatique", niveau: "L3"},
+                {id: 103, nom: "Cherkaoui", prenom: "Ahmed", filiere: "Génie Civil", niveau: "M1"}
+            ];
+
+            modules = [
+                {id: 1, nom: "Développement Web", code: "DW101"},
+                {id: 2, nom: "Base de données", code: "BD202"},
+                {id: 3, nom: "Algorithmique", code: "ALG303"}
+            ];
+
+            populateSelects();
+            renderTable();
+            updateStats();
+
+        } catch (error) {
+            showToast('Erreur de chargement des données', 'error');
+        }
+    }
+
+    function populateSelects() {
+        const etudiantSelect = document.getElementById('etudiantId');
+        const moduleSelect = document.getElementById('moduleId');
+        const filterModule = document.getElementById('filterModule');
+
+        etudiants.forEach(e => {
+            const option = new Option(`${e.nom} ${e.prenom} (${e.id})`, e.id);
+            etudiantSelect.add(option);
+        });
+
+        modules.forEach(m => {
+            const option = new Option(`${m.nom} (${m.code})`, m.id);
+            moduleSelect.add(option);
+            filterModule.add(new Option(m.nom, m.id));
+        });
+    }
+
+    // Rendu du tableau
+    function renderTable(data = notes) {
+        const tbody = document.getElementById('tableBody');
+        const emptyState = document.getElementById('emptyState');
+
+        if (data.length === 0) {
+            tbody.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+
+        tbody.innerHTML = data.map(note => {
+            const etudiant = etudiants.find(e => e.id == note.etudiantId);
+            const module = modules.find(m => m.id == note.moduleId);
+            const date = new Date(note.dateSaisie).toLocaleDateString('fr-FR');
+
+            return `
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">${etudiant?.nom || 'N/A'} ${etudiant?.prenom || ''}</div>
+                            <div style="font-size: 0.875rem; color: var(--text-light);">ID: ${note.etudiantId}</div>
+                        </td>
+                        <td>${module?.nom || 'N/A'}</td>
+                        <td>${note.tp || '-'}</td>
+                        <td>${note.controleContinu || '-'}</td>
+                        <td>${note.examen || '-'}</td>
+                        <td>
+                            <span style="font-weight: 700; color: ${getNoteColor(note.note)}">
+                                ${note.note}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-${note.session}">
+                                ${note.session === 'normale' ? 'Normale' : 'Rattrapage'}
+                            </span>
+                        </td>
+                        <td>${note.appreciation || '-'}</td>
+                        <td>${date}</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary" onclick="editNote('${note.id}')">
+                                Modifier
+                            </button>
+                        </td>
+                    </tr>
+                `;
+        }).join('');
+    }
+
+    function getNoteColor(note) {
+        if (note >= 14) return 'var(--success)';
+        if (note >= 10) return 'var(--warning)';
+        return 'var(--danger)';
+    }
+
+    // Filtres
+    function filterTable() {
+        const search = document.getElementById('searchEtudiant').value.toLowerCase();
+        const moduleFilter = document.getElementById('filterModule').value;
+        const sessionFilter = document.getElementById('filterSession').value;
+
+        const filtered = notes.filter(n => {
+            const etudiant = etudiants.find(e => e.id == n.etudiantId);
+            const matchSearch = !search ||
+                `${etudiant?.nom} ${etudiant?.prenom}`.toLowerCase().includes(search);
+            const matchModule = !moduleFilter || n.moduleId == moduleFilter;
+            const matchSession = !sessionFilter || n.session === sessionFilter;
+
+            return matchSearch && matchModule && matchSession;
+        });
+
+        renderTable(filtered);
+    }
+
+    // Modal
+    function openModal(noteId = null) {
+        editingId = noteId;
+        const modal = document.getElementById('noteModal');
+        const title = document.getElementById('modalTitle');
+        const deleteBtn = document.getElementById('deleteBtn');
+
+        if (noteId) {
+            const note = notes.find(n => n.id === noteId);
+            title.textContent = 'Modifier la Note';
+            deleteBtn.style.display = 'inline-flex';
+
+            document.getElementById('noteId').value = note.id;
+            document.getElementById('etudiantId').value = note.etudiantId;
+            document.getElementById('moduleId').value = note.moduleId;
+            document.getElementById('session').value = note.session;
+            document.getElementById('dateSaisie').value = note.dateSaisie?.split('T')[0];
+            document.getElementById('tp').value = note.tp;
+            document.getElementById('controleContinu').value = note.controleContinu;
+            document.getElementById('examen').value = note.examen;
+            document.getElementById('note').value = note.note;
+            document.getElementById('appreciation').value = note.appreciation || '';
+        } else {
+            title.textContent = 'Ajouter une Note';
+            deleteBtn.style.display = 'none';
+            document.getElementById('noteForm').reset();
+            document.getElementById('dateSaisie').valueAsDate = new Date();
+            document.getElementById('note').value = '';
+        }
+
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('noteModal').classList.remove('active');
+        editingId = null;
+    }
+
+    // CRUD Operations
+    async function handleSubmit(e) {
+        e.preventDefault();
+
+        const noteData = {
+            etudiantId: parseInt(document.getElementById('etudiantId').value),
+            moduleId: parseInt(document.getElementById('moduleId').value),
+            session: document.getElementById('session').value,
+            dateSaisie: new Date(document.getElementById('dateSaisie').value),
+            tp: parseFloat(document.getElementById('tp').value) || null,
+            controleContinu: parseFloat(document.getElementById('controleContinu').value) || null,
+            examen: parseFloat(document.getElementById('examen').value) || null,
+            note: parseFloat(document.getElementById('note').value),
+            appreciation: document.getElementById('appreciation').value
+        };
+
+        try {
+            if (editingId) {
+                // PUT /api/notes/{id}
+                // await fetch(`${API_BASE_URL}/notes/${editingId}`, {
+                //     method: 'PUT',
+                //     headers: {'Content-Type': 'application/json'},
+                //     body: JSON.stringify(noteData)
+                // });
+
+                const index = notes.findIndex(n => n.id === editingId);
+                notes[index] = {...notes[index], ...noteData};
+                showToast('Note modifiée avec succès', 'success');
+            } else {
+                // POST /api/notes
+                // const res = await fetch(`${API_BASE_URL}/notes`, {
+                //     method: 'POST',
+                //     headers: {'Content-Type': 'application/json'},
+                //     body: JSON.stringify(noteData)
+                // });
+
+                const newNote = {
+                    id: Date.now().toString(),
+                    ...noteData
+                };
+                notes.unshift(newNote);
+                showToast('Note ajoutée avec succès', 'success');
+            }
+
+            closeModal();
+            renderTable();
+            updateStats();
+
+        } catch (error) {
+            showToast('Erreur lors de l\'enregistrement', 'error');
+        }
+    }
+
+    async function deleteNote() {
+        if (!confirm('Êtes-vous sûr de vouloir supprimer cette note ?')) return;
+
+        try {
+            // DELETE /api/notes/{id}
+            // await fetch(`${API_BASE_URL}/notes/${editingId}`, {method: 'DELETE'});
+
+            notes = notes.filter(n => n.id !== editingId);
+            showToast('Note supprimée', 'warning');
+            closeModal();
+            renderTable();
+            updateStats();
+        } catch (error) {
+            showToast('Erreur de suppression', 'error');
+        }
+    }
+
+    function editNote(id) {
+        openModal(id);
+    }
+
+    // Statistiques
+    function updateStats() {
+        document.getElementById('totalNotes').textContent = notes.length;
+
+        const moyenne = notes.length > 0
+            ? (notes.reduce((sum, n) => sum + n.note, 0) / notes.length).toFixed(2)
+            : '0.0';
+        document.getElementById('moyenneGen').textContent = moyenne;
+
+        const uniqueEtudiants = new Set(notes.map(n => n.etudiantId)).size;
+        document.getElementById('etudiantsEval').textContent = uniqueEtudiants;
+
+        const uniqueModules = new Set(notes.map(n => n.moduleId)).size;
+        document.getElementById('modulesActifs').textContent = uniqueModules;
+    }
+
+    // Navigation
+    function showSection(section) {
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        document.getElementById('section-notes').style.display = section === 'notes' ? 'block' : 'none';
+        document.getElementById('section-etudiants').style.display = section === 'etudiants' ? 'block' : 'none';
+
+        if (section === 'etudiants') renderEtudiants();
+    }
+
+    function renderEtudiants() {
+        const tbody = document.getElementById('etudiantsBody');
+        tbody.innerHTML = etudiants.map(e => `
+                <tr>
+                    <td>${e.id}</td>
+                    <td>${e.nom}</td>
+                    <td>${e.prenom}</td>
+                    <td>${e.filiere}</td>
+                    <td>${e.niveau}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="voirNotesEtudiant(${e.id})">
+                            Voir notes
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+    }
+
+    function voirNotesEtudiant(id) {
+        document.getElementById('searchEtudiant').value = etudiants.find(e => e.id === id)?.nom || '';
+        filterTable();
+        showSection('notes');
+        document.querySelector('.nav-item').click();
+    }
+
+    function logout() {
+        if (confirm('Voulez-vous vous déconnecter ?')) {
+            window.location.href = '/login';
+        }
+    }
+
+    function exportData() {
+        const csv = [
+            ['Étudiant ID', 'Module ID', 'TP', 'CC', 'Examen', 'Note', 'Session', 'Date'].join(','),
+            ...notes.map(n => [
+                n.etudiantId, n.moduleId, n.tp, n.controleContinu,
+                n.examen, n.note, n.session, n.dateSaisie
+            ].join(','))
+        ].join('\n');
+
+        const blob = new Blob([csv], {type: 'text/csv'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `notes_export_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        showToast('Export réussi', 'success');
+    }
+
+    // Toast notifications
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    ${type === 'success'
+            ? '<polyline points="20 6 9 17 4 12"/>'
+            : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+        }
+                </svg>
+                ${message}
+            `;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Fermer modal avec Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+</script>
+</body>
+</html>
